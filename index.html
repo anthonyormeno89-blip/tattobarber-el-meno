@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TattoBarber "El Meño"</title>
+  <style>
+    :root {
+      --bg: #070709;
+      --recuadro: #121216;
+      --recuadro-item: #191920;
+      --text: #ffffff;
+      --muted: #c4c4cf;
+      --borde: #343440;
+      --amarillo: #facc15;
+      --amarillo-suave: rgba(250, 204, 21, 0.16);
+      --negro: #070709;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      line-height: 1.4;
+    }
+    .contenedor { max-width: 820px; margin: 0 auto; }
+
+    /* PANTALLA INICIAL CON LOGO */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #241e09 0%, #070709 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 200;
+      transition: opacity 0.3s ease;
+    }
+    #splashScreen.hide { opacity: 0; pointer-events: none; }
+    .recuadro-logo-inicio {
+      width: 140px;
+      height: 140px;
+      border-radius: 20px;
+      border: 3px solid var(--amarillo);
+      background: var(--recuadro);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(250, 204, 21, 0.22);
+    }
+    .recuadro-logo-inicio img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* RECUADRO NAVIDEÑO AUTOMÁTICO EN DICIEMBRE */
+    .recuadro-navidad {
+      display: none;
+      background: linear-gradient(135deg, #2a0d0d, #112416, #241e09);
+      border: 2px solid var(--amarillo);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+    body.xmas-mode .recuadro-navidad { display: block; }
+
+    /* RECUADRO SUPERIOR PRINCIPAL */
+    .recuadro-cabecera {
+      background: var(--recuadro);
+      border: 2px solid var(--amarillo);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .marca { display: flex; align-items: center; gap: 12px; }
+    .recuadro-logo {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      border: 2px solid var(--amarillo);
+      background: var(--recuadro-item);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .recuadro-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .emblema { font-weight: 900; color: var(--amarillo); font-size: 1.25rem; }
+
+    h1 { margin: 0; font-size: 1.2rem; color: var(--amarillo); }
+    .sub { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+    .botones-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button {
+      cursor: pointer;
+      border: 2px solid var(--borde);
+      background: var(--recuadro-item);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button.btn-amarillo {
+      background: var(--amarillo);
+      color: var(--negro);
+      border-color: var(--amarillo);
+    }
+    button.btn-blanco {
+      background: #ffffff;
+      color: var(--negro);
+      border-color: #ffffff;
+    }
+    button.btn-pequeno { padding: 6px 10px; font-size: 0.78rem; }
+
+    .vista { display: none; }
+    .vista.activa { display: block; }
+
+    /* CADA BLOQUE ES UN RECUADRO MARCADO */
+    .recuadro {
+      background: var(--recuadro);
+      border: 1.5px solid var(--borde);
+      border-left: 5px solid var(--amarillo);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .recuadro-cab {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--borde);
+    }
+    .recuadro-titulo {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--amarillo);
+      margin: 0;
+    }
+
+    .dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 620px) { .dos-columnas { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; margin-top: 8px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--recuadro-item);
+      color: var(--text);
+      border: 1.5px solid var(--borde);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--amarillo); }
+
+    /* RECUADROS DE OPCIONES */
+    .rejilla-recuadros {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 9px;
+    }
+    .recuadro-opcion {
+      background: var(--recuadro-item);
+      border: 2px solid var(--borde);
+      border-radius: 12px;
+      padding: 11px;
+      text-align: left;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .recuadro-opcion.activo {
+      background: var(--amarillo-suave);
+      border-color: var(--amarillo);
+      box-shadow: inset 0 0 0 1px var(--amarillo);
+    }
+    .opcion-nombre { font-weight: 800; font-size: 0.88rem; color: #ffffff; }
+    .opcion-precio { font-weight: 900; font-size: 0.84rem; color: var(--amarillo); }
+
+    .rejilla-horas {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .recuadro-hora {
+      justify-content: center;
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+    }
+    .recuadro-hora.activo {
+      background: var(--amarillo);
+      color: var(--negro);
+      border-color: var(--amarillo);
+    }
+
+    /* RECUADROS DE SELLOS */
+    .rejilla-sellos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .recuadro-sello {
+      height: 50px;
+      border-radius: 11px;
+      border: 2px dashed var(--amarillo);
+      background: var(--recuadro-item);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.86rem;
+    }
+    .recuadro-sello.marcado {
+      border-style: solid;
+      background: var(--amarillo);
+      color: var(--negro);
+    }
+
+    /* RECUADRO QR YAPE */
+    .recuadro-qr {
+      background: #ffffff;
+      color: var(--negro);
+      border: 3px solid var(--amarillo);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .recuadro-qr img { max-width: 190px; max-height: 190px; border-radius: 10px; }
+    .qr-vacio {
+      width: 155px;
+      height: 155px;
+      margin: 8px auto;
+      border: 2.5px solid var(--negro);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      background: var(--amarillo-suave);
+    }
+
+    .recuadro-cita {
+      background: var(--recuadro-item);
+      border: 1.5px solid var(--borde);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .etiqueta {
+      background: var(--amarillo-suave);
+      color: var(--amarillo);
+      border: 1px solid var(--amarillo);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .aviso {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      background: var(--amarillo);
+      color: var(--negro);
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-weight: 900;
+      font-size: 0.86rem;
+      display: none;
+      z-index: 300;
+    }
+  </style>
+</head>
+<body>
+
+<!-- PANTALLA INICIAL CON LOGO -->
+<div id="splashScreen" onclick="ocultarInicio()">
+  <div class="recuadro-logo-inicio" id="logoInicioBox">
+    <div class="emblema" style="font-size:2.2rem;">✂️ EM</div>
+  </div>
+  <div style="font-size:1.4rem;font-weight:900;color:#ffffff;" id="nombreInicio">TattoBarber "El Meño"</div>
+  <div class="sub">San Miguel, Pisco · Estilo &amp; Precisión</div>
+  <div style="margin-top:16px;">
+    <button class="btn-amarillo" onclick="ocultarInicio()">✂️ Entrar a la app</button>
+  </div>
+</div>
+
+<div class="contenedor">
+  <!-- RECUADRO NAVIDEÑO (DICIEMBRE AUTOMÁTICO, NORMAL EN ENERO) -->
+  <div class="recuadro-navidad">
+    🎄 ¡Modo Navideño Activo (Diciembre)! Reserva tu corte de fin de año · Regresa a modo normal en enero ✂️
+  </div>
+
+  <!-- RECUADRO DE CABECERA -->
+  <div class="recuadro-cabecera">
+    <div class="marca">
+      <div class="recuadro-logo" id="logoCabeceraBox">
+        <span class="emblema">✂️</span>
+      </div>
+      <div>
+        <h1 id="tituloBarberia">TattoBarber "El Meño"</h1>
+        <div class="sub">San Miguel, Pisco · Recuadros, QR Yape y Sellos</div>
+      </div>
+    </div>
+    <div class="botones-nav">
+      <button id="btnVistaCliente" class="btn-amarillo" onclick="cambiarVista('cliente')">✂️ Sacar Cita</button>
+      <button id="btnPanelBarbero" class="btn-blanco" onclick="abrirPanelBarbero()">💈 Panel Barbero</button>
+    </div>
+  </div>
+
+  <!-- VISTA CLIENTE POR RECUADROS -->
+  <div id="vistaCliente" class="vista activa">
+    <div class="recuadro">
+      <div class="recuadro-cab"><span class="recuadro-titulo">👤 Recuadro: Datos del Cliente</span></div>
+      <div class="dos-columnas">
+        <div>
+          <label>Nombre del cliente</label>
+          <input id="cliName" placeholder="Ej. Luis Quispe" />
+        </div>
+        <div>
+          <label>WhatsApp / Celular</label>
+          <input id="cliPhone" placeholder="Ej. 999 888 777" />
+        </div>
+      </div>
+    </div>
+
+    <div class="recuadro">
+      <div class="recuadro-cab">
+        <span class="recuadro-titulo">🏅 Recuadro: Tarjeta de Cortes</span>
+        <span class="etiqueta" id="badgeSellos">0 / 5 cortes</span>
+      </div>
+      <div class="sub" id="textoFidelidad">Completa 5 cortes y el siguiente es gratis.</div>
+      <div class="rejilla-sellos" id="cuadrosSellos"></div>
+    </div>
+
+    <div class="recuadro">
+      <div class="recuadro-cab"><span class="recuadro-titulo">💈 Recuadro: Elige tu Servicio</span></div>
+      <div class="rejilla-recuadros" id="cuadrosServicios"></div>
+    </div>
+
+    <div class="recuadro">
+      <div class="recuadro-cab"><span class="recuadro-titulo">✂️ Recuadro: Tipo de Corte</span></div>
+      <div class="rejilla-recuadros" id="cuadrosEstilos"></div>
+    </div>
+
+    <div class="recuadro">
+      <div class="recuadro-cab"><span class="recuadro-titulo">📅 Recuadro: Día y Hora</span></div>
+      <div style="max-width:250px;">
+        <label>Fecha</label>
+        <input type="date" id="apptDate" />
+      </div>
+      <label>Horas disponibles</label>
+      <div class="rejilla-horas" id="cuadrosHoras"></div>
+      <label>Detalle extra (opcional)</label>
+      <input id="apptNote" placeholder="Ej. Degradado limpio, sin tocar mucho arriba..." />
+    </div>
+
+    <div class="recuadro-qr">
+      <div style="font-weight:900;font-size:1rem;">📲 PAGO CON YAPE (SOLO QR)</div>
+      <div style="font-size:0.84rem;color:#222;" id="titularYapeTexto">Titular: Por configurar</div>
+      <div style="font-size:1.25rem;font-weight:900;margin:4px 0;" id="montoTexto">S/ 0.00</div>
+      <div id="qrBoxContenido"><div class="qr-vacio">QR YAPE</div></div>
+      <div style="font-size:0.78rem;color:#444;margin-top:6px;">Escanea el QR y manda tu captura al confirmar por WhatsApp.</div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+      <button class="btn-amarillo" onclick="confirmarCita(false)">📲 Confirmar cita y enviar por WhatsApp</button>
+      <button class="btn-blanco" onclick="confirmarCita(true)">🎁 Canjear corte gratis</button>
+    </div>
+  </div>
+
+  <!-- PANEL BARBERO -->
+  <div id="vistaBarbero" class="vista">
+    <div class="recuadro">
+      <div class="recuadro-cab">
+        <span class="recuadro-titulo">💈 Panel del Barbero</span>
+        <button class="btn-pequeno" onclick="cambiarVista('cliente')">✂️ Volver a Sacar Cita</button>
+      </div>
+      <div id="listaCitas"></div>
+    </div>
+
+    <div class="recuadro">
+      <div class="recuadro-cab"><span class="recuadro-titulo">⚙️ Configuración de la Barbería</span></div>
+      <div class="dos-columnas">
+        <div>
+          <label>Nombre de la barbería</label>
+          <input id="cfgName" />
+        </div>
+        <div>
+          <label>Titular de Yape (sin número)</label>
+          <input id="cfgHolder" placeholder="Ej. Anthony Ormeño" />
+        </div>
+      </div>
+
+      <div class="dos-columnas">
+        <div>
+          <label>Meta de cortes para corte gratis</label>
+          <input type="number" id="cfgGoal" min="2" max="20" />
+        </div>
+        <div>
+          <label>PIN del Panel Barbero</label>
+          <input id="cfgPin" maxlength="8" />
+        </div>
+      </div>
+
+      <div class="dos-columnas">
+        <div>
+          <label>Subir LOGO de la barbería</label>
+          <input type="file" accept="image/*" onchange="subirImagen(event, 'logo')" />
+        </div>
+        <div>
+          <label>Subir QR de Yape</label>
+          <input type="file" accept="image/*" onchange="subirImagen(event, 'qr')" />
+        </div>
+      </div>
+
+      <label>Modo navideño (automático en diciembre, normal en enero)</label>
+      <select id="cfgXmasMode">
+        <option value="auto">Automático (Navideño en diciembre, normal en enero)</option>
+        <option value="on">Forzar navideño</option>
+        <option value="off">Forzar normal</option>
+      </select>
+
+      <label>Servicios y precios (Nombre:Precio, separados por coma)</label>
+      <input id="cfgServices" />
+
+      <label>Tipos de corte (separados por coma)</label>
+      <input id="cfgStyles" />
+
+      <div style="margin-top:12px;">
+        <button class="btn-amarillo" onclick="guardarConfig()">💾 Guardar configuración</button>
+      </div>
+    </div>
+
+    <div class="recuadro">
+      <div class="recuadro-cab"><span class="recuadro-titulo">💾 Respaldo de Datos</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="btn-pequeno btn-blanco" onclick="exportarDatos()">📤 Generar respaldo</button>
+        <button class="btn-pequeno" onclick="importarDatos()">📥 Cargar respaldo pegado</button>
+      </div>
+      <textarea id="backupBox" rows="4" placeholder="Copia o pega aquí tu respaldo."></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="aviso" id="aviso"></div>
+
+<script>
+  const CLAVE_STORAGE = "tattobarber_el_meno_recuadros_v1";
+  const estadoBase = {
+    shopName: 'TattoBarber "El Meño"',
+    yapeHolder: "Por configurar",
+    logoDataUrl: "",
+    qrDataUrl: "",
+    xmasMode: "auto",
+    goal: 5,
+    pin: "1234",
+    services: [
+      { name: "Corte Escolar", price: 12 },
+      { name: "Corte Clásico", price: 15 },
+      { name: "Fade / Degradado", price: 18 },
+      { name: "Corte + Barba", price: 25 }
+    ],
+    styles: [
+      "Corte Escolar",
+      "Low Fade",
+      "Mid Fade",
+      "High Fade",
+      "Taper Fade",
+      "Mohawk / Mullet",
+      "Crop / Texturizado",
+      "Clásico con Raya"
+    ],
+    hours: ["09:00", "10:00", "11:00", "12:00", "15:00", "16:00", "17:00", "18:00", "19:00"],
+    clients: {},
+    appointments: []
+  };
+
+  let estado = cargarEstado();
+  let desbloqueado = false;
+  let idxServicio = 0;
+  let estiloElegido = estado.styles[0] || "Corte Escolar";
+  let horaElegida = estado.hours[0] || "09:00";
+
+  function cargarEstado() {
+    try {
+      const raw = localStorage.getItem(CLAVE_STORAGE);
+      if (!raw) return JSON.parse(JSON.stringify(estadoBase));
+      return Object.assign(JSON.parse(JSON.stringify(estadoBase)), JSON.parse(raw));
+    } catch {
+      return JSON.parse(JSON.stringify(estadoBase));
+    }
+  }
+
+  function guardarEstado() {
+    localStorage.setItem(CLAVE_STORAGE, JSON.stringify(estado));
+  }
+
+  function mostrarAviso(msg) {
+    const el = document.getElementById("aviso");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = "none"; }, 2500);
+  }
+
+  function ocultarInicio() {
+    document.getElementById("splashScreen").classList.add("hide");
+  }
+
+  function esNavidadActiva() {
+    if (estado.xmasMode === "on") return true;
+    if (estado.xmasMode === "off") return false;
+    return new Date().getMonth() === 11; // Diciembre = 11, Enero = 0
+  }
+
+  function pintarTema() {
+    const nav = esNavidadActiva();
+    document.body.classList.toggle("xmas-mode", nav);
+    document.getElementById("tituloBarberia").textContent = nav ? `🎄 ${estado.shopName}` : estado.shopName;
+    document.getElementById("nombreInicio").textContent = estado.shopName;
+  }
+
+  function pintarLogos() {
+    const cab = document.getElementById("logoCabeceraBox");
+    const ini = document.getElementById("logoInicioBox");
+    if (estado.logoDataUrl) {
+      cab.innerHTML = `<img src="${estado.logoDataUrl}" alt="Logo" />`;
+      ini.innerHTML = `<img src="${estado.logoDataUrl}" alt="Logo" />`;
+    } else {
+      cab.innerHTML = `<span class="emblema">✂️</span>`;
+      ini.innerHTML = `<div class="emblema" style="font-size:2.2rem;">✂️ EM</div>`;
+    }
+  }
+
+  function cambiarVista(vista) {
+    document.getElementById("vistaCliente").classList.toggle("activa", vista === "cliente");
+    document.getElementById("vistaBarbero").classList.toggle("activa", vista === "barbero");
+    document.getElementById("btnVistaCliente").className = vista === "cliente" ? "btn-amarillo" : "btn-blanco";
+    document.getElementById("btnPanelBarbero").className = vista === "barbero" ? "btn-amarillo" : "btn-blanco";
+    pintarTodo();
+  }
+
+  function abrirPanelBarbero() {
+    if (desbloqueado) return cambiarVista("barbero");
+    const pin = prompt("Ingresa el PIN del barbero:");
+    if (pin === null) return;
+    if (pin.trim() === String(estado.pin)) {
+      desbloqueado = true;
+      cambiarVista("barbero");
+      mostrarAviso("Acceso concedido");
+    } else {
+      mostrarAviso("PIN incorrecto");
+    }
+  }
+
+  function claveCliente() {
+    const n = document.getElementById("cliName").value.trim().toLowerCase();
+    const p = document.getElementById("cliPhone").value.trim().replace(/\s+/g, "");
+    return p || n || "invitado";
+  }
+
+  function pintarSellos() {
+    const clave = claveCliente();
+    const sellos = (estado.clients[clave] && estado.clients[clave].stamps) || 0;
+    const meta = Number(estado.goal) || 5;
+    document.getElementById("textoFidelidad").textContent = `Completa ${meta} cortes y el siguiente es gratis.`;
+    document.getElementById("badgeSellos").textContent = `${sellos} / ${meta} cortes`;
+    const box = document.getElementById("cuadrosSellos");
+    box.innerHTML = "";
+    for (let i = 1; i <= meta; i++) {
+      const div = document.createElement("div");
+      div.className = "recuadro-sello" + (i <= sellos ? " marcado" : "");
+      div.textContent = i <= sellos ? `✓ #${i}` : `#${i}`;
+      box.appendChild(div);
+    }
+  }
+
+  function actualizarMonto() {
+    const srv = estado.services[idxServicio] || estado.services[0] || { price: 0 };
+    document.getElementById("montoTexto").textContent = `S/ ${Number(srv.price).toFixed(2)}`;
+  }
+
+  function pintarRecuadrosOpciones() {
+    if (idxServicio >= estado.services.length) idxServicio = 0;
+    if (!estado.styles.includes(estiloElegido)) estiloElegido = estado.styles[0] || "Corte Escolar";
+    if (!estado.hours.includes(horaElegida)) horaElegida = estado.hours[0] || "09:00";
+
+    document.getElementById("cuadrosServicios").innerHTML = estado.services.map((s, i) => `
+      <button type="button" class="recuadro-opcion ${i === idxServicio ? "activo" : ""}" onclick="elegirServicio(${i})">
+        <span class="opcion-nombre">💈 ${s.name}</span>
+        <span class="opcion-precio">S/ ${Number(s.price).toFixed(2)}</span>
+      </button>
+    `).join("");
+
+    document.getElementById("cuadrosEstilos").innerHTML = estado.styles.map(st => `
+      <button type="button" class="recuadro-opcion ${st === estiloElegido ? "activo" : ""}" onclick="elegirEstilo('${st.replace(/'/g, "\\'")}')">
+        <span class="opcion-nombre">✂️ ${st}</span>
+      </button>
+    `).join("");
+
+    document.getElementById("cuadrosHoras").innerHTML = estado.hours.map(h => `
+      <button type="button" class="recuadro-hora ${h === horaElegida ? "activo" : ""}" onclick="elegirHora('${h}')">⏰ ${h}</button>
+    `).join("");
+
+    actualizarMonto();
+  }
+
+  function elegirServicio(i) { idxServicio = i; pintarRecuadrosOpciones(); }
+  function elegirEstilo(st) { estiloElegido = st; pintarRecuadrosOpciones(); }
+  function elegirHora(h) { horaElegida = h; pintarRecuadrosOpciones(); }
+
+  function pintarQr() {
+    document.getElementById("titularYapeTexto").textContent = `Titular: ${estado.yapeHolder || "Por configurar"}`;
+    const box = document.getElementById("qrBoxContenido");
+    box.innerHTML = estado.qrDataUrl
+      ? `<img src="${estado.qrDataUrl}" alt="QR Yape" />`
+      : `<div class="qr-vacio">QR YAPE</div>`;
+  }
+
+  function pintarCitas() {
+    const lista = document.getElementById("listaCitas");
+    if (!estado.appointments.length) {
+      lista.innerHTML = `<div class="sub">Aún no hay citas registradas.</div>`;
+      return;
+    }
+    lista.innerHTML = estado.appointments.map((a, idx) => `
+      <div class="recuadro-cita">
+        <div>
+          <strong>${a.clientName}</strong> (${a.clientPhone || "sin cel"}) · <span class="etiqueta">${a.status}</span><br/>
+          <span class="sub">${a.service} · Tipo: <strong style="color:#facc15;">${a.style}</strong> · ${a.date} ${a.time} · S/ ${a.amount}</span>
+          ${a.note ? `<div class="sub">Nota: ${a.note}</div>` : ""}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-pequeno btn-amarillo" onclick="sumarSello(${idx})">+1 Sello</button>
+          <button class="btn-pequeno" onclick="borrarCita(${idx})">Borrar</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function sumarSello(idx) {
+    const cita = estado.appointments[idx];
+    if (!cita) return;
+    const clave = cita.clientKey || "invitado";
+    if (!estado.clients[clave]) estado.clients[clave] = { name: cita.clientName, stamps: 0 };
+    estado.clients[clave].stamps += 1;
+    cita.status = "Atendido (+1 sello)";
+    guardarEstado();
+    pintarTodo();
+    mostrarAviso(`Sello sumado a ${cita.clientName}`);
+  }
+
+  function borrarCita(idx) {
+    estado.appointments.splice(idx, 1);
+    guardarEstado();
+    pintarCitas();
+  }
+
+  function confirmarCita(esPremio) {
+    const nombre = document.getElementById("cliName").value.trim() || "Cliente";
+    const cel = document.getElementById("cliPhone").value.trim();
+    const clave = claveCliente();
+    const meta = Number(estado.goal) || 5;
+    const sellosActuales = (estado.clients[clave] && estado.clients[clave].stamps) || 0;
+
+    if (esPremio && sellosActuales < meta) {
+      return mostrarAviso(`Te faltan ${meta - sellosActuales} cortes para el gratis`);
+    }
+
+    const srv = estado.services[idxServicio] || { name: "Corte", price: 0 };
+    const fecha = document.getElementById("apptDate").value || "Hoy";
+    const nota = document.getElementById("apptNote").value.trim();
+    const monto = esPremio ? 0 : srv.price;
+
+    if (esPremio) {
+      estado.clients[clave].stamps = Math.max(0, sellosActuales - meta);
+    }
+
+    const cita = {
+      clientKey: clave,
+      clientName: nombre,
+      clientPhone: cel,
+      service: esPremio ? `${srv.name} (CANJE GRATIS)` : srv.name,
+      style: estiloElegido,
+      date: fecha,
+      time: horaElegida,
+      note: nota,
+      amount: monto,
+      status: esPremio ? "Canje gratis solicitado" : "Pendiente validación QR"
+    };
+
+    estado.appointments.unshift(cita);
+    guardarEstado();
+    pintarTodo();
+
+    const msg = encodeURIComponent(
+      `Hola ${estado.shopName}, quiero confirmar mi cita:\n` +
+      `• Cliente: ${nombre}\n` +
+      `• Servicio: ${cita.service}\n` +
+      `• Tipo de corte: ${estiloElegido}\n` +
+      `• Fecha y hora: ${fecha} a las ${horaElegida}\n` +
+      `• Monto: S/ ${monto} (QR Yape - Titular: ${estado.yapeHolder})` +
+      (nota ? `\n• Nota: ${nota}` : "")
+    );
+    window.open(`https://wa.me/?text=${msg}`, "_blank");
+  }
+
+  function subirImagen(ev, tipo) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (tipo === "logo") {
+        estado.logoDataUrl = reader.result;
+        mostrarAviso("Logo guardado");
+      } else {
+        estado.qrDataUrl = reader.result;
+        mostrarAviso("QR de Yape guardado");
+      }
+      guardarEstado();
+      pintarLogos();
+      pintarQr();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function guardarConfig() {
+    estado.shopName = document.getElementById("cfgName").value.trim() || estadoBase.shopName;
+    estado.yapeHolder = document.getElementById("cfgHolder").value.trim() || "Por configurar";
+    estado.goal = Math.max(1, Number(document.getElementById("cfgGoal").value) || 5);
+    estado.pin = document.getElementById("cfgPin").value.trim() || "1234";
+    estado.xmasMode = document.getElementById("cfgXmasMode").value || "auto";
+
+    const srvRaw = document.getElementById("cfgServices").value.split(",").map(s => s.trim()).filter(Boolean);
+    if (srvRaw.length) {
+      estado.services = srvRaw.map(item => {
+        const p = item.split(":");
+        return { name: (p[0] || "Corte").trim(), price: Number(p[1]) || 0 };
+      });
+    }
+
+    const styRaw = document.getElementById("cfgStyles").value.split(",").map(s => s.trim()).filter(Boolean);
+    if (styRaw.length) estado.styles = styRaw;
+
+    guardarEstado();
+    pintarTodo();
+    mostrarAviso("Configuración guardada");
+  }
+
+  function exportarDatos() {
+    document.getElementById("backupBox").value = JSON.stringify(estado);
+    mostrarAviso("Respaldo listo abajo");
+  }
+
+  function importarDatos() {
+    try {
+      const raw = document.getElementById("backupBox").value.trim();
+      if (!raw) return mostrarAviso("Pega un respaldo primero");
+      estado = Object.assign(JSON.parse(JSON.stringify(estadoBase)), JSON.parse(raw));
+      guardarEstado();
+      pintarTodo();
+      mostrarAviso("Respaldo restaurado");
+    } catch {
+      mostrarAviso("Respaldo no válido");
+    }
+  }
+
+  function llenarInputsConfig() {
+    document.getElementById("cfgName").value = estado.shopName;
+    document.getElementById("cfgHolder").value = estado.yapeHolder;
+    document.getElementById("cfgGoal").value = estado.goal;
+    document.getElementById("cfgPin").value = estado.pin;
+    document.getElementById("cfgXmasMode").value = estado.xmasMode || "auto";
+    document.getElementById("cfgServices").value = estado.services.map(s => `${s.name}:${s.price}`).join(", ");
+    document.getElementById("cfgStyles").value = estado.styles.join(", ");
+  }
+
+  function pintarTodo() {
+    pintarTema();
+    pintarLogos();
+    pintarRecuadrosOpciones();
+    pintarQr();
+    pintarSellos();
+    pintarCitas();
+    llenarInputsConfig();
+  }
+
+  document.getElementById("cliName").addEventListener("input", pintarSellos);
+  document.getElementById("cliPhone").addEventListener("input", pintarSellos);
+  document.getElementById("apptDate").valueAsDate = new Date();
+  pintarTodo();
+</script>
+</body>
+</html>
